@@ -27,5 +27,13 @@
     "@types/node": "^22.20.8",
     "concurrently": "^10.1.0",
     "typescript": "5.9"
+  },
+  "overrides": {
+    "@nestjs/cli": {
+      "minimatch": "^11.0.25"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.0"
+    }
   }
 }
