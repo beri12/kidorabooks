@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "nest start --watch --entryFile dev",
     "build": "nest build",
+    "vercel-build": "tsx src/scripts/release.ts && nest build",
     "start": "node --env-file-if-exists=../../.env dist/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

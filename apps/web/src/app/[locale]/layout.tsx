@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   if (!isLocale(locale)) return {};
   const t = getDict(locale);
   return {
-    metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
+    metadataBase: new URL(process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")),
     title: { default: t.meta.title, template: "%s · Kidora Books" }, description: t.meta.description,
     alternates: { languages: { am: "/am", en: "/en" } }, icons: { icon: "/icon.svg" },
   };

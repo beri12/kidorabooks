@@ -64,7 +64,28 @@ Browsers can reach only a few API paths through the website: search suggestions,
 
 Not built: SMS codes and notifications, password reset, courier integration, splitting a cancelled order by parcel.
 
-## Deploy
+## Deploy on Vercel
+
+`vercel.json` runs the website and the API as two services in one project. The API is reachable only through the website,
+apart from the few open paths listed there. Vercel Services and Schedules are in beta.
+
+1. On vercel.com choose **Add New → Project**, import this repository, name it `kidorabooks`, and leave the root directory as it is.
+   If a framework is asked for, choose **Services**.
+2. Connect a Postgres database under **Storage** (Neon, for example). It must set `DATABASE_URL`. A database on your own computer can't be reached from Vercel.
+3. Add two environment variables, each a different long random string: `INTERNAL_API_KEY` and `CRON_SECRET`.
+4. Deploy to production. The deploy creates the tables and the basic data (categories, areas), never the demo shop.
+5. Create your admin from your computer, using the hosted database's address:
+
+```bash
+DATABASE_URL='postgres://…' ADMIN_PASSWORD='at least 12 characters' npm run admin:create -- 0911234567 "Your Name"
+```
+
+With your own domain, also set `APP_URL=https://your-domain`. Unpaid books are released every 15 minutes.
+Preview deployments don't change the tables; give them their own database, or they will use the real one.
+
+**Never run `npm run setup` on a public site's database.** Its demo admin has a password anyone can read here.
+
+## Deploy elsewhere
 
 1. Create a Postgres database and set `DATABASE_URL`, `APP_URL` (HTTPS), `API_URL` and `INTERNAL_API_KEY`. See `.env.example`.
 2. Run the migrations, load the reference data (not the demo), and create your admin:

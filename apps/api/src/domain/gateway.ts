@@ -6,7 +6,7 @@ import { AppError } from "../common/errors.js";
 import { toDecimalString, type ProviderCode } from "@kidora/shared";
 import { applyGatewayResult, createPayment, type Order, type Payment } from "./orders.js";
 
-const appUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+const appUrl = () => (process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")).replace(/\/$/, "");
 
 /** Creates a fresh payment attempt and returns where to send the customer. */
 export async function startGatewayPayment(db: Db, order: Order, isAdmin: boolean): Promise<string> {

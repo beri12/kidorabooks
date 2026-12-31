@@ -10,7 +10,7 @@ const nextPath = (f: FormData) => { const n = str(f, "next"); return n.length < 
 
 async function enter(path: string, f: FormData) {
   const s = await api<SessionGrant>(path, { method: "POST", body: { ...fields(f), password: String(f.get("password") ?? "") } });
-  (await cookies()).set(SESSION, s.token, { httpOnly: true, sameSite: "lax", path: "/", expires: new Date(s.expiresAt), secure: (process.env.APP_URL ?? "").startsWith("https://") });
+  (await cookies()).set(SESSION, s.token, { httpOnly: true, sameSite: "lax", path: "/", expires: new Date(s.expiresAt), secure: !!process.env.VERCEL || (process.env.APP_URL ?? "").startsWith("https://") });
   redirect(nextPath(f));
 }
 export async function login(_: ActionResult, f: FormData): Promise<ActionResult> { return attempt(() => enter("/auth/login", f)); }
