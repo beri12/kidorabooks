@@ -1,0 +1,120 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/figtree/index.css";
+@import "@fontsource-variable/noto-sans-ethiopic/index.css";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-cotton: #f2f5f3;
+  --color-line: #d6dfda;
+  --color-ink: #14231f;
+  --color-soft: #4c5f58;
+  --color-green: #0e6b4f;
+  --color-deep: #093f30;
+  --color-meskel: #f6b91a;
+  --color-madder: #b8263b;
+  --color-indigo: #2a3a8f;
+  --font-sans: "Figtree Variable", "Noto Sans Ethiopic Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Noto Sans Ethiopic Variable", system-ui, sans-serif;
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+}
+
+@layer base {
+  html { color-scheme: light; scroll-padding-top: 8rem; }
+  body { @apply bg-white font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display text-balance; line-height: 1.12; font-weight: 700; }
+  /* Ethiopic letters are taller and need air Latin headings don't. */
+  :lang(am) :is(h1, h2, h3) { line-height: 1.35; }
+  :lang(am) { line-height: 1.7; }
+  fieldset { min-width: 0; } /* browsers default to min-content, which overflows phones */
+  button, [role="button"], select, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-indigo); outline-offset: 2px; border-radius: 4px; }
+}
+
+@utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-semibold transition-[transform,background-color,box-shadow] duration-150 active:scale-[.96] disabled:pointer-events-none disabled:opacity-50; }
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6; }
+  .btn-main { @apply btn bg-meskel text-ink hover:bg-[#ffc936]; }
+  .btn-green { @apply btn bg-green text-white hover:bg-deep; }
+  .btn-line { @apply btn border border-ink/25 bg-white text-ink hover:border-ink; }
+  .btn-sm { @apply min-h-10 px-4 text-sm; }
+  .field { @apply block w-full rounded-xl border border-ink/30 bg-white px-4 py-3 text-base outline-none transition-shadow placeholder:text-soft/70 focus:border-green focus:ring-4 focus:ring-green/15; }
+  .label { @apply mb-1.5 block font-semibold; }
+  .hint { @apply mt-1.5 text-sm text-soft; }
+  .card { @apply rounded-2xl border border-line bg-white p-4 sm:p-5; }
+  .tag { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-semibold; }
+  .choice { @apply relative flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-line bg-white p-4 transition-[border-color,background-color,transform] duration-200 active:scale-[.98] has-checked:border-green has-checked:bg-green/5 has-focus-visible:outline-3 has-focus-visible:outline-indigo has-disabled:cursor-not-allowed has-disabled:bg-cotton has-disabled:text-soft; }
+}
+
+/* ------------------------------------------------------------ generated covers */
+.cover { position: relative; container-type: inline-size; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 2px 6px 6px 2px; }
+.cover svg { position: absolute; display: block; }
+.cover-title { font-family: var(--font-display); font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; text-wrap: balance; }
+.cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / .28), rgb(255 255 255 / .22) 3%, rgb(0 0 0 / .1) 5.5%, transparent 9%); }
+
+/* A book that opens. The cover hinges on its spine over a block of pages. */
+.book { position: relative; perspective: 900px; transform: translateZ(0); }
+.book-pages { position: absolute; inset: 1.2% 0 1.2% 2%; border-radius: 2px 4px 4px 2px; overflow: hidden; background: repeating-linear-gradient(90deg, #fff 0 calc(100% - 7px), #cfd8d3 calc(100% - 7px) calc(100% - 6px), #fff calc(100% - 6px) calc(100% - 4px), #cfd8d3 calc(100% - 4px) calc(100% - 3px), #fff calc(100% - 3px)); box-shadow: 0 1px 2px rgb(20 35 31 / .2), 0 12px 20px -10px rgb(20 35 31 / .45); }
+.book-front { position: relative; transform-origin: 0 50%; transform: rotateY(0) ; transition: transform .55s cubic-bezier(.2, .8, .2, 1); backface-visibility: visible; }
+.book-lift { transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: hover) {
+  .book-link:hover .book-front { transform: rotateY(-34deg); }
+  .book-link:hover .book-lift { transform: translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+}
+.book-link:focus-visible .book-front { transform: rotateY(-34deg); }
+.book-link:active .book-front { transform: rotateY(-20deg); }
+
+/* ------------------------------------------------------------ the shelf */
+.shelf { display: flex; align-items: flex-end; justify-content: safe center; gap: 3px; overflow-x: auto; overflow-y: hidden; padding: 28px 24px 0; scrollbar-width: none; }
+.shelf::-webkit-scrollbar { display: none; }
+.vol { --cw: 188px; position: relative; flex: none; width: var(--w); height: var(--h); perspective: 1100px; transition: width .6s cubic-bezier(.3, .9, .25, 1), margin .6s, transform .5s var(--ease-spring); transform-origin: 50% 100%; animation: vol-drop .7s var(--ease-spring) backwards; animation-delay: calc(var(--i) * 45ms); }
+.vol-box { position: absolute; inset: 0 auto 0 0; width: var(--w); transform-style: preserve-3d; transform-origin: 100% 50%; transition: transform .6s cubic-bezier(.3, .9, .25, 1); }
+.vol-spine, .vol-cover { position: absolute; top: 0; bottom: 0; backface-visibility: hidden; }
+.vol-spine { left: 0; width: var(--w); border-radius: 3px; overflow: hidden; box-shadow: inset 3px 0 4px rgb(255 255 255 / .18), inset -4px 0 6px rgb(0 0 0 / .25); }
+.vol-cover { left: 100%; width: var(--cw); transform-origin: 0 50%; transform: rotateY(90deg); }
+.vol-cover .cover { height: 100%; width: 100%; aspect-ratio: auto; }
+.vol:not(.is-open):hover { transform: translateY(-12px); }
+.vol.is-open { width: var(--cw); margin-inline: 14px; }
+.vol.is-open .vol-box { transform: translateX(calc(var(--w) * -1)) rotateY(-90deg); }
+/* Neighbours slump into the gap, as they do on a real shelf. */
+.vol.is-open + .vol:not(:hover) { transform: rotate(-3.5deg); transform-origin: 0 100%; margin-right: 10px; }
+@keyframes vol-drop { from { transform: translateY(-46px) rotate(4deg); } }
+
+/* ------------------------------------------------------------ ageing a book */
+.aged { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.aged-tone { background: #a5712a; mix-blend-mode: multiply; opacity: calc(var(--age) * .5); }
+.aged-wear { opacity: clamp(0, calc((var(--age) - .25) * 1.6), 1); background: linear-gradient(225deg, #efe2c4 0 6%, transparent 6.5%), linear-gradient(45deg, #efe2c4 0 4%, transparent 4.5%), linear-gradient(101deg, transparent 71%, rgb(255 245 220 / .65) 71.4%, transparent 72%), linear-gradient(172deg, transparent 32%, rgb(60 30 0 / .35) 32.3%, transparent 32.9%); }
+
+/* ------------------------------------------------------------ motion helpers */
+.pop { animation: pop .45s var(--ease-spring); }
+@keyframes pop { from { transform: scale(.6); } }
+.swap { animation: swap .28s ease-out; }
+@keyframes swap { from { opacity: 0; transform: translateY(8px); } }
+.stitch { background-image: repeating-linear-gradient(90deg, var(--color-green) 0 8px, var(--color-meskel) 8px 14px, var(--color-madder) 14px 18px, transparent 18px 21px); background-size: 21px 100%; }
+@supports (animation-timeline: view()) {
+  /* Scroll-linked, CSS only: with no JavaScript or old browsers, content is simply there. */
+  .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  @keyframes rise { from { transform: translateY(44px); } }
+}
+.rail { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 10px 4px 14px; margin-inline: -4px; }
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { scroll-snap-align: start; flex: none; }
+
+.dual-range { position: relative; height: 32px; }
+.dual-range input { position: absolute; inset: 0; width: 100%; appearance: none; background: none; pointer-events: none; }
+.dual-range input::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 28px; height: 28px; border-radius: 99px; background: #fff; border: 7px solid var(--color-green); cursor: grab; transition: transform .15s; }
+.dual-range input::-webkit-slider-thumb:active { transform: scale(1.15); cursor: grabbing; }
+.dual-range input::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 99px; background: #fff; border: 7px solid var(--color-green); cursor: grab; }
+.slider { appearance: none; width: 100%; height: 32px; background: linear-gradient(currentColor, currentColor) center / 100% 6px no-repeat; }
+.slider::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; border-radius: 99px; background: #fff; border: 8px solid var(--color-meskel); box-shadow: 0 2px 8px rgb(0 0 0 / .3); cursor: grab; }
+.slider::-moz-range-thumb { width: 16px; height: 16px; border-radius: 99px; background: #fff; border: 8px solid var(--color-meskel); cursor: grab; }
+
+::view-transition-group(.book-morph) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, .9, .25, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .rise { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
