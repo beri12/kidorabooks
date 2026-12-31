@@ -1,0 +1,42 @@
+{
+  "name": "kidorabooks",
+  "version": "0.2.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "prepare": "npm run build -w @kidora/shared",
+    "dev": "concurrently -k -n api,web -c magenta,blue \"npm run dev -w @kidora/api\" \"npm run dev -w @kidora/web\"",
+    "build": "npm run build -w @kidora/shared && npm run build -w @kidora/api && npm run build -w @kidora/web",
+    "start": "concurrently -k -n api,web -c magenta,blue \"npm run start -w @kidora/api\" \"npm run start -w @kidora/web\"",
+    "typecheck": "npm run build -w @kidora/shared && npm run typecheck -w @kidora/api && npm run typecheck -w @kidora/web",
+    "test": "npm run test -w @kidora/api && npm run test -w @kidora/web",
+    "setup": "npm run db:migrate && npm run db:seed:demo",
+    "db:generate": "npm run db:generate -w @kidora/api --",
+    "db:migrate": "npm run db:migrate -w @kidora/api --",
+    "db:seed": "npm run db:seed -w @kidora/api --",
+    "db:seed:demo": "npm run db:seed -- --demo",
+    "admin:create": "npm run admin:create -w @kidora/api --"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "concurrently": "^10.1.0",
+    "typescript": "5.9"
+  },
+  "overrides": {
+    "@nestjs/cli": {
+      "minimatch": "^11.0.25"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.0"
+    }
+  },
+  "dependencies": {
+    "@neon/config": "^1.20.2"
+  }
+}

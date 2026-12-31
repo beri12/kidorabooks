@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "apps/web",
+      "framework": "nextjs",
+      "bindings": [{ "type": "service", "service": "api", "format": "url", "env": "API_URL" }]
+    },
+    "api": {
+      "root": "apps/api",
+      "framework": "nestjs",
+      "entrypoint": "src/main.ts",
+      "buildCommand": "npm run vercel-build"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path(health|jobs/run|books/suggest|books/cards)", "destination": { "service": "api" } },
+    { "source": "/api/files/:id", "destination": { "service": "api" } },
+    { "source": "/api/payments/:provider/notify", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ],
+  "schedules": {
+    "release-unpaid": { "path": "/api/jobs/run", "schedule": "*/15 * * * *" }
+  }
+}
