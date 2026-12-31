@@ -6,13 +6,13 @@
     "dev": "nest start --watch --entryFile dev",
     "build": "nest build",
     "vercel-build": "tsx src/scripts/release.ts && nest build",
-    "start": "node --env-file-if-exists=../../.env dist/main.js",
+    "start": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local dist/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file-if-exists=../../.env src/scripts/migrate.ts",
-    "db:seed": "tsx --env-file-if-exists=../../.env src/scripts/seed.ts",
-    "admin:create": "tsx --env-file-if-exists=../../.env src/scripts/create-admin.ts"
+    "db:migrate": "tsx --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/scripts/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/scripts/seed.ts",
+    "admin:create": "tsx --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local src/scripts/create-admin.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
@@ -21,6 +21,7 @@
     "@nestjs/core": "^12.8.0",
     "@nestjs/platform-express": "^12.8.0",
     "@nestjs/schedule": "^12.0.5",
+    "@vercel/functions": "^4.0.10",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",

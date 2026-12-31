@@ -83,7 +83,28 @@ DATABASE_URL='postgres://…' ADMIN_PASSWORD='at least 12 characters' npm run ad
 With your own domain, also set `APP_URL=https://your-domain`. Unpaid books are released every 15 minutes.
 Preview deployments don't change the tables; give them their own database, or they will use the real one.
 
-**Never run `npm run setup` on a public site's database.** Its demo admin has a password anyone can read here.
+**Never put the demo shop on a public site's database.** Its demo admin has a password anyone can read here.
+`npm run setup` refuses to load it into a database that isn't on your own computer.
+
+## Neon
+
+`neon.ts` declares what the Neon project provides (Postgres only). `.neon` links your copy to the project and isn't committed.
+From your computer:
+
+```bash
+npx neon@latest login
+```
+
+```bash
+npx neon@latest link --org-id <org> --project-id <project> --branch production
+```
+
+```bash
+npx neon@latest deploy   # applies neon.ts and writes DATABASE_URL to .env, or .env.local if there is no .env
+```
+
+After that, `npm run dev` uses the live production database, not a local one. The app uses Neon's pooled address;
+migrations switch to the direct one by themselves.
 
 ## Deploy elsewhere
 
