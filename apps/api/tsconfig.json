@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "nodenext", "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true,
+    "experimentalDecorators": true, "emitDecoratorMetadata": true, "types": ["node", "multer"],
+    "rootDir": ".", "outDir": "dist"
+  },
+  "include": ["src", "test", "*.config.ts"]
+}

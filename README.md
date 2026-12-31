@@ -4,20 +4,48 @@ A marketplace for new, used and rare books in Ethiopia. Amharic and English, pri
 
 ## Run it
 
+You need Node 22.12 or newer, and Docker for PostgreSQL.
+
 ```bash
 npm install
-npm run setup   # creates the database and a demo shop
-npm run dev     # http://localhost:3000
 ```
 
-No database to install: development uses an embedded Postgres in `.data/`. Demo accounts (password `demo-kidora-1`):
-admin `0900000001`, sellers `0900000011`–`13`, buyer `0900000021`. Demo sellers, prices and stock are invented.
+```bash
+cp .env.example .env
+```
+
+```bash
+docker compose up -d --wait   # PostgreSQL on port 5432
+```
+
+```bash
+npm run setup                 # tables, reference data and a demo shop
+```
+
+```bash
+npm run dev                   # website on :3000, API on :4000
+```
+
+No Docker? Leave `DATABASE_URL` empty in `.env` and development runs an embedded Postgres instead. Any PostgreSQL 14+ works.
+
+Demo accounts (password `demo-kidora-1`): admin `0900000001`, sellers `0900000011`–`13`, buyer `0900000021`.
+Demo sellers, prices, stock, orders and reviews are invented.
+
+## How it fits together
+
+```
+browser ── apps/web (Next.js) ── apps/api (NestJS) ── PostgreSQL
+                    └── packages/shared: types, money, phone and delivery rules ──┘
+```
+
+The website has no database access. It calls the API with the visitor's session, and the API decides what they may do.
+Browsers can reach only a few API paths through the website: search suggestions, book cards, files, payment callbacks and health.
 
 ## Status
 
 | Requirement | State |
 |---|---|
-| Amharic and English, language switcher | Done. **A native speaker should review the Amharic** (`src/i18n/am.ts`, `admin.ts`). |
+| Amharic and English, language switcher | Done. **A native speaker should review the Amharic** (`apps/web/src/i18n/am.ts`, `admin.ts`). |
 | Birr as main currency | Done |
 | Telebirr | Code written, **not sandbox-tested**, off by default. See [docs/PAYMENTS.md](docs/PAYMENTS.md). |
 | CBE Birr | **Not implemented**: no public API specification |
@@ -30,13 +58,15 @@ admin `0900000001`, sellers `0900000011`–`13`, buyer `0900000021`. Demo seller
 | Payouts | Done: hold period, minimum, approval, ledger. The money itself is sent by hand. |
 | Delivery fees by location | Done. **The seeded fees are placeholders**: set yours in Admin → Delivery. |
 | Mobile checkout | Done: three steps, no account needed |
+| Reviews and ratings | Done. Only a buyer whose order was delivered can review. |
+| Search suggestions, saved books, best sellers, bought together, recently viewed | Done |
 | Ready for more countries and currencies | Database yes; see the end of docs/PAYMENTS.md for what still needs code |
 
-Not built: SMS codes and notifications, password reset, reviews and ratings, courier integration, splitting a cancelled order by parcel.
+Not built: SMS codes and notifications, password reset, courier integration, splitting a cancelled order by parcel.
 
 ## Deploy
 
-1. Create a Postgres database and set `DATABASE_URL`, `APP_URL` (HTTPS) and `CRON_SECRET`. See `.env.example`.
+1. Create a Postgres database and set `DATABASE_URL`, `APP_URL` (HTTPS), `API_URL` and `INTERNAL_API_KEY`. See `.env.example`.
 2. Run the migrations, load the reference data (not the demo), and create your admin:
 
 ```bash
@@ -47,20 +77,20 @@ npm run db:migrate && npm run db:seed
 ADMIN_PASSWORD='at least 12 characters' npm run admin:create -- 0911234567 "Your Name"
 ```
 
-3. `npm run build && npm start`
-4. Call `/api/cron/expire` every 15 minutes with `Authorization: Bearer $CRON_SECRET`. It confirms late Telebirr payments
-   and puts unpaid books back on sale.
-5. In Admin: set delivery fees, commission and your bank account, then turn on bank transfer.
+3. `npm run build && npm start` runs both apps. To host them apart, use `npm start -w @kidora/api` and `npm start -w @kidora/web`.
+   The API needs a host that keeps running: every 10 minutes it confirms late Telebirr payments and puts unpaid books back on sale.
+4. In Admin: set delivery fees, commission and your bank account, then turn on bank transfer.
 
-Put the app behind a proxy that sets `X-Forwarded-For` itself; rate limits rely on it.
+Put the website behind a proxy that sets `X-Forwarded-For` itself; rate limits rely on it.
 
 ## Code map
 
-- `src/lib/orders.ts`, `ledger.ts`: the rules for money and stock. Start here.
-- `src/payments/`: one file per provider, and who may be offered what
-- `src/db/schema.ts`: tables and constraints. After a change: `npm run db:generate -- --name what_changed`
-- `src/lib/tibeb.ts`: the woven pattern behind covers, bands and progress bars
-- `src/app/actions/`: every write, each checking permissions itself
+- `apps/api/src/domain/orders.ts`, `ledger.ts`: the rules for money and stock. Start here.
+- `apps/api/src/{auth,catalog,orders,seller,admin,payments}/`: HTTP controllers. `common/http.ts` holds access checks and input validation.
+- `apps/api/src/payments/`: one file per provider, and who may be offered what
+- `apps/api/src/db/schema.ts`: tables and constraints. After a change: `npm run db:generate -- --name what_changed`
+- `apps/web/src/app/actions/`: every write from the website. Thin: each calls the API.
+- `apps/web/src/lib/tibeb.ts`: the woven pattern behind covers, bands and progress bars
 
-`npm test` runs the domain tests on the embedded database. Point `DATABASE_URL` at an **empty** Postgres database to run
-them there too, which also exercises real concurrent connections.
+`npm test` runs both apps' tests on the embedded database. To use a real server, point `DATABASE_URL` at an **empty**
+database and run one file, for example `npm test -w @kidora/api -- test/orders.test.ts`. That also exercises real concurrent connections.

@@ -1,0 +1,9 @@
+# PostgreSQL for local development: docker compose up -d --wait
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: kidora, POSTGRES_PASSWORD: kidora, POSTGRES_DB: kidora }
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "kidora"], interval: 2s, retries: 30 }
+volumes: { db: {} }

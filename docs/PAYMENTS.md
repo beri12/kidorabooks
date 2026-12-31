@@ -7,7 +7,7 @@
 | Telebirr (H5 web checkout) | Yes | **No** | **No** | Merchant credentials, then one real sandbox payment. |
 | CBE Birr | **No** | **No** | **No** | CBE's merchant API specification, then code. |
 
-Admin → Payment methods shows this status live, computed in `src/payments/`. The code enforces it:
+Admin → Payment methods shows this status live, computed in `apps/api/src/payments/`. The code enforces it:
 
 - A method that is not implemented or not configured cannot be turned on or used, even by editing the database row.
 - Telebirr in **sandbox** mode is never offered to customers on a deployed site, only to admins.
@@ -15,12 +15,12 @@ Admin → Payment methods shows this status live, computed in `src/payments/`. T
 
 ## Telebirr
 
-Code: `src/payments/telebirr.ts`. Flow: fabric token → signed `preOrder` → redirect → signed callback → `queryOrder`.
+Code: `apps/api/src/payments/telebirr.ts`. Flow: fabric token → signed `preOrder` → redirect → signed callback → `queryOrder`.
 
 **What has been checked.** The code follows Ethio telecom's
 [H5 C2B guide](https://developer.ethiotelecom.et/docs/H5%20C2B%20Web%20Payment%20Integration%20Quick%20Guide): hosts, endpoints,
 fields, statuses and callback. A test reproduces the guide's worked signing example and verifies its genuine signature.
-Everything else in `tests/telebirr.test.ts` runs against a local fake gateway.
+Everything else in `apps/api/test/telebirr.test.ts` runs against a local fake gateway.
 
 **What has not.** No request has ever reached the real gateway, sandbox or production.
 
@@ -43,19 +43,21 @@ To go live:
 Their gateway is reported to serve an incomplete TLS chain. If you see `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, add the missing
 intermediate certificate with `NODE_EXTRA_CA_CERTS`. Never turn verification off.
 
+If a callback never arrives, the API asks Telebirr about open payments every 10 minutes.
+
 Refunds are recorded in the app but sent by hand. Telebirr documents a refund API; it is not wired up.
 
 ## CBE Birr
 
 No public merchant API documentation was found, so `cbe_birr` is a reserved slot with no code behind it. When CBE
-gives you the specification, implement `PaymentProvider` (`src/payments/types.ts`) and register it.
+gives you the specification, implement `PaymentProvider` (`apps/api/src/payments/types.ts`) and register it.
 
 ## Adding a provider or country
 
-1. Implement `PaymentProvider` and add it to `PROVIDERS` in `src/payments/registry.ts`.
+1. Implement `PaymentProvider` and add it to `PROVIDERS` in `apps/api/src/payments/registry.ts`.
 2. Insert a `payment_providers` row with the countries and currencies it serves.
-3. Add its name to the dictionaries in `src/i18n/`.
+3. Add its name to the dictionaries in `apps/web/src/i18n/`.
 
 Orders, payments, commission, delivery and the seller ledger store a currency code beside integer minor units. Countries,
 currencies and locations are rows. Two things would still need code: the storefront currently asks for `ET`/`ETB` (the
-domain functions take both as parameters), and each new country needs a phone rule in `src/lib/phone.ts`.
+domain functions take both as parameters), and each new country needs a phone rule in `packages/shared/src/phone.ts`.
