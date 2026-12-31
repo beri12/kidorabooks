@@ -72,7 +72,7 @@ apart from the few open paths listed there. Vercel Services and Schedules are in
 1. On vercel.com choose **Add New → Project**, import this repository, name it `kidorabooks`, and leave the root directory as it is.
    If a framework is asked for, choose **Services**.
 2. Connect a Postgres database under **Storage** (Neon, for example). It must set `DATABASE_URL`. A database on your own computer can't be reached from Vercel.
-3. Add two environment variables, each a different long random string: `INTERNAL_API_KEY` and `CRON_SECRET`.
+3. Nothing else is required. `INTERNAL_API_KEY` and `CRON_SECRET` are optional here: set them to long random strings if you prefer your own.
 4. Deploy to production. The deploy creates the tables and the basic data (categories, areas), never the demo shop.
 5. Create your admin from your computer, using the hosted database's address:
 

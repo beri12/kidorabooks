@@ -1,4 +1,5 @@
 import "server-only";
+import { createHmac } from "node:crypto";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -6,6 +7,10 @@ import type { ApiError, Category, Me } from "@kidora/shared";
 
 export const SESSION = "kb_session";
 export const apiUrl = () => (process.env.API_URL || "http://localhost:4000").replace(/\/$/, "");
+
+/** Keep in step with apps/api/src/common/internal-key.ts, which explains it. */
+const internalKey = () => process.env.INTERNAL_API_KEY
+  || (process.env.VERCEL && process.env.DATABASE_URL ? createHmac("sha256", process.env.DATABASE_URL).update("kidora internal key").digest("hex") : undefined);
 
 /** The API said no. `code` is a key of the `errors` dictionary. */
 export class ApiFailure extends Error {
@@ -18,7 +23,8 @@ export async function api<T>(path: string, { method = "GET", body, orderToken }:
   const [jar, incoming] = await Promise.all([cookies(), headers()]);
   const token = jar.get(SESSION)?.value, form = body instanceof FormData;
   const h: Record<string, string> = { "x-client-ip": incoming.get("x-forwarded-for")?.split(",")[0]?.trim() || "local" };
-  if (process.env.INTERNAL_API_KEY) h["x-internal-key"] = process.env.INTERNAL_API_KEY;
+  const key = internalKey();
+  if (key) h["x-internal-key"] = key;
   if (token) h.authorization = `Bearer ${token}`;
   if (orderToken) h["x-order-token"] = orderToken;
   if (body && !form) h["content-type"] = "application/json";

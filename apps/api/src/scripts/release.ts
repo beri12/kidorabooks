@@ -3,23 +3,17 @@ import { getDb, runMigrations } from "../db/index.js";
 import { currencies } from "../db/schema.js";
 import { seedReference } from "../db/seed.js";
 
-const NEEDED = {
-  DATABASE_URL: "connect a Postgres database under Storage",
-  INTERNAL_API_KEY: "any long random string",
-  CRON_SECRET: "another long random string",
-};
-
 if (process.env.VERCEL_ENV !== "production") {
   console.log("Not a production deploy: the database is left alone.");
   process.exit(0);
 }
-// Without these the site would deploy and then fail for visitors, so stop here and name them all at once.
-const missing = Object.entries(NEEDED).filter(([k]) => !process.env[k]);
-if (missing.length) {
-  console.error(`\nThis Vercel project is missing ${missing.length} setting(s):\n${missing.map(([k, how]) => `  - ${k}: ${how}`).join("\n")}\nAdd them for Production, then redeploy.\n`);
+const url = process.env.DATABASE_URL;
+// Without a database the site would deploy and then fail for visitors, so stop here.
+if (!url) {
+  console.error("\nNo database is connected to this Vercel project.\nOpen the project, then Storage > Create Database > Neon, connect it for Production, and redeploy.\n");
   process.exit(1);
 }
-if (/@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL!)) {
+if (/@(localhost|127\.0\.0\.1)[:/]/.test(url)) {
   console.error("\nDATABASE_URL points at localhost. Vercel can't reach a database on your computer: use a hosted one.\n");
   process.exit(1);
 }

@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { Test } from "@nestjs/testing";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { eq } from "drizzle-orm";
@@ -42,6 +42,25 @@ beforeAll(async () => {
   tokens.fresh = (await call("POST", "/auth/register", { body: { name: "New Reader", phone: "0911000099", password: "long-enough", locale: "en" } })).body.token;
 });
 afterAll(() => app?.close());
+
+describe("scheduled job over HTTP", () => {
+  const env = { ...process.env };
+  afterEach(() => { process.env = { ...env }; });
+  const run = (authorization?: string) => call("POST", "/jobs/run", { headers: authorization ? { authorization } : {} }).then((r) => r.status);
+  it("is closed by default, and needs the secret when there is one", async () => {
+    delete process.env.VERCEL; delete process.env.CRON_SECRET;
+    expect(await run()).toBe(404);
+    process.env.CRON_SECRET = "a-long-secret"; process.env.VERCEL = "1";
+    expect(await run()).toBe(404);
+    expect(await run("Bearer wrong")).toBe(404);
+    expect(await run("Bearer a-long-secret")).toBe(200);
+  });
+  it("on Vercel without a secret runs once, then waits", async () => {
+    delete process.env.CRON_SECRET; process.env.VERCEL = "1";
+    expect(await run()).toBe(200);
+    expect(await run()).toBe(429);
+  });
+});
 
 describe("access", () => {
   it("signs in with either phone style and rejects a wrong password", async () => {

@@ -3,11 +3,12 @@ import { Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module.js";
+import { internalKey } from "./common/internal-key.js";
 import { setup } from "./setup.js";
 
 // Strict unless started through dev.ts: test payments and guessed addresses are only for development.
 process.env.NODE_ENV ??= "production";
-if (process.env.NODE_ENV === "production" && !process.env.INTERNAL_API_KEY) {
+if (process.env.NODE_ENV === "production" && !internalKey()) {
   // Without it every visitor would share one rate limit.
   throw new Error("INTERNAL_API_KEY is required in production. Set the same value for the API and the website.");
 }

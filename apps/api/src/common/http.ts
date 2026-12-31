@@ -13,6 +13,7 @@ import { MAX_IMAGE } from "../domain/files.js";
 import { findViewer, type Viewer as V } from "../auth/sessions.js";
 import { DB } from "./db.module.js";
 import { AppError } from "./errors.js";
+import { internalKey } from "./internal-key.js";
 
 /** What a service returns for a contract type: the same shape, with real dates that JSON turns into strings. */
 export type Out<T> = T extends readonly (infer U)[] ? Out<U>[]
@@ -52,7 +53,7 @@ export class AccessGuard implements CanActivate {
 
 /** Only the website may say who the real visitor is; anyone else is counted by their own address. */
 export function clientIp(req: Request) {
-  const claimed = req.get("x-client-ip"), key = process.env.INTERNAL_API_KEY;
+  const claimed = req.get("x-client-ip"), key = internalKey();
   if (!claimed) return req.ip ?? "unknown";
   if (!key) return process.env.NODE_ENV === "production" ? (req.ip ?? "unknown") : claimed;
   const a = Buffer.from(req.get("x-internal-key") ?? ""), b = Buffer.from(key);
