@@ -17,18 +17,25 @@ Admin → Payment methods shows this status live, computed in `src/payments/`. T
 
 Code: `src/payments/telebirr.ts`. Flow: fabric token → signed `preOrder` → redirect → signed callback → `queryOrder`.
 
-**Caveat.** The official documentation site was not reachable while this was written. The wire format (fields,
-RSA-PSS signing with a 32-byte salt, hosts) was cross-checked against a published open-source client,
-`@melakudemeke/telebirr-js` 3.4.1. `tests/telebirr.test.ts` uses a local fake gateway: it proves our signing,
-parsing and failure handling are consistent, **not** that Ethio telecom accepts them.
+**What has been checked.** The code follows Ethio telecom's
+[H5 C2B guide](https://developer.ethiotelecom.et/docs/H5%20C2B%20Web%20Payment%20Integration%20Quick%20Guide): hosts, endpoints,
+fields, statuses and callback. A test reproduces the guide's worked signing example and verifies its genuine signature.
+Everything else in `tests/telebirr.test.ts` runs against a local fake gateway.
+
+**What has not.** No request has ever reached the real gateway, sandbox or production.
+
+The guide contradicts itself on the production payment page: it gives the API address where the sandbox uses
+`/payment/web/paygate`. The code uses `/payment/web/paygate` for both. Ask Ethio telecom to confirm, and set
+`TELEBIRR_CHECKOUT_URL` if they give you another address.
 
 Safety rules already in place: a callback is only a hint, and the payment is confirmed by asking Telebirr directly; amount
 and currency must match the order; settling twice is harmless; money that arrives for a cancelled order is flagged for refund.
 
 To go live:
 
-1. Get sandbox credentials from Ethio telecom and set every `TELEBIRR_*` variable in `.env.example`, with `TELEBIRR_ENV=sandbox`.
-2. Set `APP_URL` to a public HTTPS address. Telebirr must be able to reach `/api/payments/telebirr/notify`.
+1. Get sandbox credentials from the [developer dashboard](https://developer.ethiotelecom.et/user/dashboard) and set every `TELEBIRR_*` variable in `.env.example`, with `TELEBIRR_ENV=sandbox`.
+2. Set `APP_URL` to a public HTTPS address. Ask Ethio telecom to **whitelist**
+   `/api/payments/telebirr/notify` on that address: their guide says callbacks are not sent otherwise.
 3. Turn Telebirr on in Admin → Payment methods and pay for an order while signed in as an admin.
 4. Check a success, a cancelled payment, and a payment where you close the page before returning.
 5. Record the transaction ID on the same admin page, then switch to production credentials and `TELEBIRR_ENV=production`.
@@ -36,7 +43,7 @@ To go live:
 Their gateway is reported to serve an incomplete TLS chain. If you see `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, add the missing
 intermediate certificate with `NODE_EXTRA_CA_CERTS`. Never turn verification off.
 
-Refunds are recorded in the app but sent by hand. The Telebirr refund API is not wired up.
+Refunds are recorded in the app but sent by hand. Telebirr documents a refund API; it is not wired up.
 
 ## CBE Birr
 

@@ -4,8 +4,10 @@ import type { PaymentProvider, VerifyResult } from "./types";
 /**
  * Telebirr H5 C2B web checkout: fabric token → signed preOrder → signed redirect → callback + queryOrder.
  *
- * STATUS: implemented and tested against a local fake gateway only (tests/telebirr.test.ts).
- * It has NOT been run against Ethio telecom's sandbox: that needs merchant credentials.
+ * Written to https://developer.ethiotelecom.et/docs ("H5 C2B Web Payment Integration Quick Guide").
+ * STATUS: implemented. The signature format is checked against the official worked example and the rest against a
+ * local fake gateway (tests/telebirr.test.ts). It has NOT been run against Ethio telecom's sandbox: that needs
+ * merchant credentials.
  */
 export type TelebirrConfig = {
   apiBase: string; webBase: string; fabricAppId: string; appSecret: string;
@@ -30,7 +32,7 @@ export function telebirrConfigFromEnv(env: Record<string, string | undefined> = 
   const host = env.TELEBIRR_ENV === "production" ? HOSTS.production : HOSTS.sandbox;
   try {
     return {
-      apiBase: `${host}/apiaccess/payment/gateway`, webBase: `${host}/payment/web/paygate`,
+      apiBase: `${host}/apiaccess/payment/gateway`, webBase: env.TELEBIRR_CHECKOUT_URL || `${host}/payment/web/paygate`,
       fabricAppId: a, appSecret: b, merchantAppId: c, merchantCode: d,
       privateKey: createPrivateKey(toPem(e, "PRIVATE KEY")), publicKey: createPublicKey(toPem(f, "PUBLIC KEY")),
     };
@@ -41,7 +43,7 @@ export function telebirrConfigFromEnv(env: Record<string, string | undefined> = 
 }
 
 type Fields = Record<string, unknown>;
-const UNSIGNED = new Set(["sign", "sign_type", "header", "refund_info", "openType", "raw_request", "biz_content"]);
+const UNSIGNED = new Set(["sign", "sign_type", "header", "refund_info", "openType", "raw_request", "biz_content", "wallet_reference_data"]);
 
 /** Flatten biz_content into the top level, drop unsigned fields, sort, join as k=v&k=v. */
 export function canonicalString(o: Fields) {
@@ -80,6 +82,8 @@ export class TelebirrClient {
     let json: Fields;
     try { json = JSON.parse(text); } catch { throw new Error(`telebirr ${path}: HTTP ${res.status}, not JSON`); }
     if (!res.ok || json.errorCode) throw new Error(`telebirr ${path}: HTTP ${res.status} ${json.errorCode ?? ""} ${json.errorMsg ?? ""}`);
+    // Business errors arrive as HTTP 200 with result: "FAIL".
+    if (json.result === "FAIL") throw new Error(`telebirr ${path}: ${json.code ?? ""} ${json.msg ?? ""}`);
     return json;
   }
 
